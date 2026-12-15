@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformer 노코딩 실습: 스파이더드론의 감청 임무</title>
+<style>
+:root{
+  --ink:#13283a; --ink2:#44556a; --muted:#6b7a8c; --bg:#f6f7f2; --card:#ffffff; --line:#d9dfe3;
+  --navy:#13283a; --green:#1f6b4a; --green-bg:#e6f0ea; --amber:#9a5b13; --amber-bg:#f9f1e4;
+  --blue:#2b5fa8; --blue-bg:#e8eef8; --red:#a33a2e; --red-bg:#f8e9e6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;line-height:1.6;font-size:16px}
+header.top{background:var(--navy);color:#fff;padding:36px 20px 28px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header.top h1{margin:0 0 8px;font-size:28px;line-height:1.3}
+header.top p{margin:4px 0;color:#cfd8e2}
+.order{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:10px;background:#20405c;color:#fff;font-weight:600}
+nav.toc{position:sticky;top:0;z-index:20;background:#fffffff2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.toc .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;align-items:center}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+nav.toc a:hover{border-color:var(--navy)}
+nav.toc button{flex:none;margin-left:auto}
+main{padding:24px 0 60px}
+h2.part{margin:36px 0 6px;font-size:22px}
+p.partdesc{margin:0 0 14px;color:var(--ink2)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;scroll-margin-top:64px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--green-bg);color:var(--green);margin-bottom:6px}
+.badge.app{background:var(--amber-bg);color:var(--amber)}
+.badge.w2{background:var(--blue-bg);color:var(--blue)}
+section.card h3{margin:2px 0 6px;font-size:21px}
+.analogy{margin:6px 0 14px;padding:10px 14px;border-left:4px solid var(--green);background:var(--green-bg);border-radius:0 10px 10px 0;font-size:15px}
+.analogy b{color:var(--green)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0;padding:12px 14px;background:#f1f4f6;border-radius:12px}
+.controls label{font-size:14px;font-weight:600;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--navy);color:#fff}
+button.btn{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:7px 12px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+button.btn:hover{background:var(--navy);color:#fff}
+button.btn.fill{background:var(--navy);color:#fff}
+button.btn.small{padding:4px 9px;font-size:13px}
+input[type=range]{width:170px;accent-color:var(--navy);vertical-align:middle}
+input[type=number],input[type=text].ans{width:92px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.val{display:inline-block;min-width:92px;font-weight:700;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+tr.me td{background:#fffbe9}
+.tablewrap{overflow-x:auto}
+.bar{display:inline-block;height:14px;border-radius:4px;background:var(--green);vertical-align:middle;margin-right:8px;transition:width .2s}
+.bar.amber{background:var(--amber)} .bar.blue{background:var(--blue)} .bar.gray{background:#b9c2cc}
+.steps{background:#f7f9fa;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-variant-numeric:tabular-nums}
+.steps div{margin:3px 0}
+.steps b{color:var(--navy)}
+.result{font-size:18px;font-weight:700;color:var(--green)}
+.note{font-size:14px;color:var(--muted);margin:8px 0}
+.try{margin-top:14px;padding:14px 16px;background:var(--amber-bg);border-radius:12px}
+.try h4{margin:0 0 6px;color:var(--amber);font-size:16px}
+.try ol{margin:0;padding-left:20px}
+.try li{margin:5px 0}
+details{margin-top:8px}
+details summary{cursor:pointer;font-weight:700;color:var(--amber)}
+details div{margin-top:6px}
+.heat{border-collapse:separate;border-spacing:4px;width:auto}
+.heat th{background:none;color:var(--ink2);font-size:13px;padding:4px 8px;text-align:center}
+.heat th.row{text-align:right;cursor:pointer}
+.heat td{width:104px;height:54px;text-align:center;border:0;border-radius:10px;font-weight:700;color:#0d2233}
+.heat td.masked{background:repeating-linear-gradient(45deg,#e3e6e9,#e3e6e9 6px,#f3f4f5 6px,#f3f4f5 12px)!important;color:#8a94a0;font-weight:500}
+.heat tr.sel th.row{color:var(--navy);text-decoration:underline}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr} header.top h1{font-size:23px} .heat td{width:78px}}
+.chip{display:inline-block;padding:6px 12px;border-radius:10px;background:var(--blue-bg);color:var(--blue);font-weight:700;margin:2px}
+.verdict{display:inline-block;padding:8px 16px;border-radius:12px;background:var(--green);color:#fff;font-size:20px;font-weight:800}
+.prob{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.prob h4{margin:0 0 6px;font-size:17px}
+.prob .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.fb{font-weight:700}
+.fb.ok{color:var(--green)} .fb.no{color:var(--red)}
+.quiz .q{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.quiz .q p{margin:0 0 8px;font-weight:700}
+.quiz button.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.quiz button.opt.right{background:var(--green-bg);border-color:var(--green)}
+.quiz button.opt.wrong{background:var(--red-bg);border-color:var(--red)}
+.quiz .exp{display:none;margin-top:6px;font-size:14px;color:var(--ink2)}
+.adv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.adv{grid-template-columns:1fr}}
+.adv .box{border:1px solid var(--line);border-radius:12px;padding:12px}
+.adv .box h5{margin:0 0 6px;font-size:15px}
+.adv .box div{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+.adv input[type=range]{width:110px}
+footer{color:var(--muted);font-size:13px;padding:20px 0 40px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Transformer 노코딩 실습<br>스파이더드론의 감청 임무</h1>
+    <p>최신인공지능트렌드 · 1주차 Transformer(1교시, 2교시)와 2주차 문장 분류 교재를 따라가는 실습입니다.</p>
+    <p>코드를 쓰지 않습니다. 버튼과 슬라이더만 움직여서, 교재에서 손으로 계산한 숫자가 어떻게 바뀌는지 확인합니다.</p>
+    <div class="order">지휘관의 명령: “스파이더드론은 적을 정찰한다”</div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#s1">1 명령 해독</a>
+    <a href="#s2">2 작전실 감청</a>
+    <a href="#s3">3 전체 감청</a>
+    <a href="#s4">4 보안 규정</a>
+    <a href="#s5">5 최종 판단</a>
+    <a href="#s6">6 응용 문제</a>
+    <a href="#s7">7 단어 체크리스트</a>
+    <a href="#s8">8 오인 기록표</a>
+    <a href="#s9">정리 퀴즈</a>
+    <button class="btn small" id="resetAll" title="모든 값을 교재 숫자로 되돌립니다">교재 값으로 초기화</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<h2 class="part">1부. 교재 예제 따라가기 (1주차)</h2>
+<p class="partdesc">처음에는 교재와 똑같은 숫자로 시작합니다. 각 스테이션의 “해 보기”를 순서대로 하고, 답을 스스로 정한 뒤 “정답 보기”를 여세요.</p>
+
+<!-- ===== S1 ===== -->
+<section class="card" id="s1">
+  <span class="badge">스테이션 1 · 1교시 문제 1, 2</span>
+  <h3>명령 해독: 단어 카드와 수신 순서</h3>
+  <div class="analogy"><b>임무 비유</b> 드론은 명령을 단어로 끊고, 코드북에서 단어 카드(임베딩 E)를 꺼낸 다음, 몇 번째로 들어온 단어인지(위치 P)를 카드에 더합니다. X = E + P</div>
+  <div class="controls">
+    <label>단어 순서 바꾸기</label>
+    <button class="btn small" data-swap="0">1번과 2번 바꾸기</button>
+    <button class="btn small" data-swap="1">2번과 3번 바꾸기</button>
+    <label><input type="checkbox" id="posOn" checked> 수신 순서(위치 P) 더하기</label>
+  </div>
+  <div class="tablewrap"><table id="t1"></table></div>
+  <div class="note" id="n1"></div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>처음 상태에서 “정찰한다”의 X가 (3, 1)인지 확인하세요. 교재 풀이 2와 같은 값입니다.</li>
+      <li>“2번과 3번 바꾸기”를 눌러 보세요. “적을”의 X는 얼마가 되나요?</li>
+      <li>위치 더하기를 끄고 순서를 여러 번 바꿔 보세요. 세 X의 묶음이 달라지나요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: “적을”이 3번째가 되어 (0, 1) + (2, 0) = (2, 1)입니다. 같은 단어라도 자리가 바뀌면 입력 표현이 달라집니다.<br>
+      3번: 위치를 끄면 순서를 어떻게 바꿔도 (1, 0), (0, 1), (1, 1) 세 장 그대로입니다. “정찰 후 복귀”와 “복귀 후 정찰”을 구별할 정보가 사라집니다.
+    </div></details>
+  </div>
+</section>
+
+<!-- ===== S2 ===== -->
+<section class="card" id="s2">
+  <span class="badge">스테이션 2 · 1교시 문제 3, 4, 5와 마무리 문제</span>
+  <h3>작전실 감청: 누구 말에 귀를 기울일까</h3>
+  <div class="analogy"><b>임무 비유</b> 드론은 관심사(Q)를 들고 작전실의 세 화자를 감청합니다. 관심사와 명패(K)가 잘 맞는 화자에게 마이크 감도를 더 주고, 감도 비율만큼 발언(V)을 섞어 본부에 보고(H)합니다.</div>
+  <div class="controls">
+    <label>지금 드론의 관심사는 누구 입장?</label>
+    <span class="seg" id="listenerSeg"></span>
+  </div>
+  <div class="controls">
+    <label>관심사의 강도 (Q의 첫 성분)</label>
+    <input type="range" id="qSlider" min="0" max="6" step="1">
+    <span class="val" id="qVal"></span>
+    <span class="seg">
+      <button data-preset="2">문제 3~5 (Q=2)</button>
+      <button data-preset="4">마무리 문제 (Q=4)</button>
+      <button data-preset="0">도전 (Q=0)</button>
+    </span>
+    <label><input type="checkbox" id="scaleOn" checked> ÷ 2 크기 조절 (성분 4개의 제곱근)</label>
+  </div>
+  <div class="tablewrap"><table id="t2"></table></div>
+  <div class="steps" id="steps2"></div>
+  <div class="note">화면은 반올림 없이 계산합니다. 교재는 가중치를 소수 셋째 자리로 반올림해서 쓰므로 끝자리가 0.001에서 0.002쯤 다를 수 있습니다. 예: Q=4일 때 화면 (0.426, 1.787), 교재 (0.428, 1.788).</div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>“문제 3~5”를 누르고 감도가 (0.212, 0.576, 0.212), 보고 H가 (0.848, 1.576)인지 확인하세요.</li>
+      <li>관심사 강도를 2 → 4 → 6으로 올려 보세요. “적을”의 감도는 어떻게 변하나요? H의 둘째 성분은요?</li>
+      <li>강도를 0으로 내리면 감도와 H는 어떻게 되나요? 이유를 한 문장으로 말해 보세요.</li>
+      <li>Q=2로 돌려놓고 “÷ 2 크기 조절”을 꺼 보세요. 감도가 어느 값과 같아지나요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: 0.576 → 0.787 → 0.909로 “적을”에게 감도가 쏠립니다. “적을”의 발언 (0, 2)를 더 많이 섞으므로 H의 둘째 성분이 1.576 → 1.787 → 1.909로 커집니다.<br>
+      3번: 점수가 모두 0이라 감도가 1/3씩이고, H는 세 발언의 단순 평균 (1.333, 1.333)입니다. 관심사가 없으면 누구 말도 특별히 듣지 않습니다.<br>
+      4번: 나누지 않으면 점수가 (0, 2, 0)이 되어 Q=4일 때와 같은 (0.107, 0.787, 0.107)이 됩니다. 나누기는 감도가 한쪽으로 지나치게 쏠리는 것을 막습니다.
+    </div></details>
+  </div>
+</section>
+
+<!-- ===== S3 ===== -->
+<section class="card" id="s3">
+  <span class="badge">스테이션 3 · 2교시 문제 6</span>
+  <h3>전체 감청: 감도 배분표와 보고 세 장</h3>
+  <div class="analogy"><b>임무 비유</b> 드론은 한 대입니다. 명령문의 단어마다 관심사를 바꿔 가며 같은 세 화자를 세 번 감청합니다. 그 결과를 한 표로 적은 것이 감도 배분표(Attention 행렬)입니다.</div>
+  <div class="grid2">
+    <div>
+      <table class="heat" id="heat3"></table>
+      <div class="note">행은 듣는 쪽(관심사), 열은 말하는 쪽(화자)입니다. 행 이름을 누르면 스테이션 2의 관심사가 그 단어로 바뀝니다.</div>
+    </div>
+    <div>
+      <div class="tablewrap"><table id="t3"></table></div>
+    </div>
+  </div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>각 행의 합이 1인지 확인하세요. 열의 합도 1인가요?</li>
+      <li>2행과 3행이 같은 이유를 Q 값으로 설명해 보세요.</li>
+      <li>스테이션 2에서 “정찰한다”의 관심사 강도를 4로 올리고 돌아오세요. 표에서 어느 행이 바뀌었나요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      1번: 행의 합은 항상 1입니다(감도 100%를 나눔). 열의 합은 1일 필요가 없습니다. 교재 값에서 “적을” 열의 합은 약 1.485입니다.<br>
+      2번: “적을”과 “정찰한다”의 Q가 둘 다 (2, 0, 0, 0)이기 때문입니다. 수업용으로 숫자를 단순하게 잡은 설정입니다.<br>
+      3번: 3행만 (0.107, 0.787, 0.107)로 바뀌고 H도 달라집니다. 다른 행은 그대로입니다. 행 하나가 관심사 하나의 계산이기 때문입니다.
+    </div></details>
+  </div>
+</section>
+
+<!-- ===== S4 ===== -->
+<section class="card" id="s4">
+  <span class="badge">스테이션 4 · 2교시 문제 7</span>
+  <h3>보안 규정: 아직 나오지 않은 말은 들을 수 없다</h3>
+  <div class="analogy"><b>임무 비유</b> 문장을 한 단어씩 만들어 가는 과제에서는 뒤에 올 단어가 “아직 입을 열지 않은 화자”입니다. 그 화자를 가리고(마스크), 감도 100%를 남은 화자끼리 다시 나눕니다.</div>
+  <div class="controls">
+    <label><input type="checkbox" id="maskOn"> 미래 위치 가리기 (인과적 마스크)</label>
+  </div>
+  <div class="grid2">
+    <div><table class="heat" id="heat4"></table></div>
+    <div><div class="tablewrap"><table id="t4"></table></div></div>
+  </div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>마스크를 켜세요. 2행 “적을”의 감도와 H가 교재 풀이 7의 (0.269, 0.731, 0), (0.538, 1.462)와 같은지 확인하세요.</li>
+      <li>마스크를 켜도 바뀌지 않는 행은 어느 행인가요? 왜 그럴까요?</li>
+      <li>1행 “스파이더드론은”의 감도는 어떻게 되나요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: 3행 “정찰한다”입니다. 마지막 단어라서 가릴 미래가 없습니다.<br>
+      3번: (1, 0, 0)입니다. 뒤의 두 화자가 모두 가려져 자기 자신만 100% 참고하고, H는 자기 발언 (2, 0) 그대로입니다.
+    </div></details>
+  </div>
+</section>
+
+<!-- ===== S5 ===== -->
+<section class="card" id="s5">
+  <span class="badge">스테이션 5 · 2교시 마무리 문제</span>
+  <h3>최종 판단: 보고를 모아 명령 유형 결정</h3>
+  <div class="analogy"><b>임무 비유</b> 본부에 올라온 단어별 보고 세 장을 평균 내어 상황판 한 장(z)으로 만들고, 유형별 점수표에서 가장 높은 유형을 고릅니다. 이 예제의 점수표는 이동 = z의 첫 성분, 정찰 = z의 둘째 성분, 보고 = 0입니다.</div>
+  <div class="steps" id="steps5"></div>
+  <div class="tablewrap"><table id="t5"></table></div>
+  <p>드론의 판단: <span class="verdict" id="verdict"></span></p>
+  <div class="note">최종 판단에는 마스크를 적용하지 않은 보고를 씁니다(교재와 같음). 점수표는 수업용으로 정한 규칙이고, 실제 모델은 이 규칙을 학습으로 찾습니다. 2주차가 바로 그 내용입니다.</div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>교재 값에서 z가 (1.010, 1.495), 확률이 약 (0.335, 0.544, 0.122)인지 확인하세요. 교재는 반올림한 z로 계산해서 정찰 확률이 0.543입니다.</li>
+      <li>스테이션 2에서 “정찰한다”의 관심사 강도를 6으로 올려 보세요. 정찰 확률은 커지나요, 작아지나요?</li>
+      <li>세 단어의 관심사 강도를 모두 0으로 만들면 판단은 어떻게 되나요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: 커집니다. “적을”의 발언을 더 많이 섞어 z의 둘째 성분이 커지기 때문입니다. 1교시의 “누구 말을 크게 들었나”가 최종 판단까지 이어집니다.<br>
+      3번: 세 보고가 모두 (1.333, 1.333)이 되어 이동 점수와 정찰 점수가 같아집니다(동점). 관심사가 없으면 드론은 명령 유형을 가려내지 못합니다.
+    </div></details>
+  </div>
+</section>
+
+<h2 class="part">2부. 응용 실습 문제</h2>
+<p class="partdesc">이제 교재에 없는 상황입니다. 먼저 답을 예상해서 적고, “이 설정으로 맞추기”를 눌러 위 스테이션에서 직접 확인한 다음 채점하세요. 소수는 셋째 자리까지 적습니다.</p>
+
+<!-- ===== S6 ===== -->
+<section class="card" id="s6">
+  <span class="badge app">스테이션 6 · 응용</span>
+  <h3>응용 실험실: 명패와 발언까지 바꿔 보기</h3>
+  <div class="analogy"><b>임무 비유</b> 지금까지는 관심사(Q)만 바꿨습니다. 여기서는 화자의 명패(K)와 발언(V)도 바꿀 수 있습니다. 바꾼 값은 위의 모든 스테이션에 바로 반영됩니다.</div>
+  <div class="adv" id="adv"></div>
+  <div class="controls"><button class="btn" id="reset6">교재 값으로 초기화</button><span class="note" style="margin:0" id="stateNote"></span></div>
+  <div id="probs"></div>
+</section>
+
+<h2 class="part">3부. 2주차 문장 분류 맛보기</h2>
+<p class="partdesc">1주차 마지막의 점수표는 우리가 정해 준 규칙이었습니다. 2주차에는 드론이 여러 명령으로 그 규칙을 학습하고, 사람은 결과를 채점합니다.</p>
+
+<!-- ===== S7 ===== -->
+<section class="card" id="s7">
+  <span class="badge w2">스테이션 7 · 2주차 문제 1, 2</span>
+  <h3>단어 체크리스트: 횟수 × 단서의 가치</h3>
+  <div class="analogy"><b>임무 비유</b> 드론은 체크리스트의 단어가 명령에 몇 번 나왔는지 셉니다(빈도). 모든 명령에 나오는 “드론”은 유형을 알려 주지 못하므로 단서의 가치(IDF)가 낮습니다. 횟수 × 가치가 TF-IDF입니다.</div>
+  <div class="controls">
+    <label>명령에 넣을 단어</label>
+    <button class="btn small" data-add="0">드론 +</button>
+    <button class="btn small" data-add="1">이동 +</button>
+    <button class="btn small" data-add="2">정찰 +</button>
+    <button class="btn small" id="clr7">비우기</button>
+    <button class="btn small" id="ex7">교재 예 (드론, 드론, 정찰)</button>
+  </div>
+  <p id="cmd7"></p>
+  <div class="tablewrap"><table id="t7"></table></div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>교재 예를 누르고 빈도 (2, 0, 1), TF-IDF (2, 0, 3)을 확인하세요.</li>
+      <li>“드론”이 두 번 나왔는데 왜 한 번 나온 “정찰”의 값이 더 큰가요?</li>
+      <li>“드론, 정찰, 드론”과 “정찰, 드론, 드론”을 각각 만들어 보세요. 두 벡터가 다른가요? 1주차의 감청과 무엇이 다른가요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: “드론”은 모든 명령에 나와 IDF가 1이고, “정찰”은 드물어 IDF가 3이기 때문입니다. 2 × 1 = 2, 1 × 3 = 3입니다.<br>
+      3번: 같습니다. 체크리스트는 횟수만 세므로 순서와 문맥을 보지 못합니다. 1주차의 감청(Attention)은 위치 정보를 더하고 단어끼리 서로 참고했습니다.
+    </div></details>
+  </div>
+</section>
+
+<!-- ===== S8 ===== -->
+<section class="card" id="s8">
+  <span class="badge w2">스테이션 8 · 2주차 문제 4와 마무리 문제</span>
+  <h3>오인 기록표: 정확도, 정밀도, 재현율</h3>
+  <div class="analogy"><b>임무 비유</b> 드론이 정찰 명령을 놓쳤는지, 정찰이 아닌데 정찰이라고 했는지를 나눠 적은 표가 오인 기록표(혼동행렬)입니다.</div>
+  <div class="controls">
+    <span class="seg">
+      <button data-cm="6,4,2,8">문제 4 (정찰)</button>
+      <button data-cm="7,3,1,9">마무리 문제 (이동)</button>
+      <button data-cm="0,10,0,10">전부 “나머지”로 예측</button>
+    </span>
+  </div>
+  <div class="tablewrap"><table id="t8">
+    <tr><th>실제 \ 예측</th><th>양성으로 예측</th><th>나머지로 예측</th></tr>
+    <tr><td>실제 양성</td><td>맞힘 <input type="number" id="tp" min="0" max="99"></td><td>놓침 <input type="number" id="fn" min="0" max="99"></td></tr>
+    <tr><td>실제 나머지</td><td>잘못 표시 <input type="number" id="fp" min="0" max="99"></td><td>맞게 넘김 <input type="number" id="tn" min="0" max="99"></td></tr>
+  </table></div>
+  <div class="steps" id="steps8"></div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>“문제 4”에서 정확도 0.70, 정밀도 0.75, 재현율 0.60인지 확인하세요.</li>
+      <li>“전부 나머지로 예측”을 누르세요. 정확도는 0.50인데 재현율은 얼마인가요? 무엇을 알 수 있나요?</li>
+      <li>정찰 명령을 하나도 놓치면 안 되는 임무라면 어느 지표를 가장 먼저 봐야 할까요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: 재현율은 0입니다. 정찰을 하나도 찾지 못해도 정확도는 절반이 나올 수 있으므로, 정확도만으로는 부족합니다.<br>
+      3번: 재현율입니다. 실제 양성 가운데 찾아낸 비율이기 때문입니다. 반대로 잘못된 경보가 문제라면 정밀도를 봅니다.
+    </div></details>
+  </div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section class="card quiz" id="s9">
+  <span class="badge">정리 퀴즈</span>
+  <h3>숫자의 종류를 구분할 수 있나요?</h3>
+  <div id="quiz"></div>
+  <p class="result" id="quizScore"></p>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  이 페이지의 숫자는 수업용으로 정한 가상 예제입니다. 학습된 실제 모델의 값이 아니며, 실제 부대나 무기 체계의 자료와 관계가 없습니다.
+</div></footer>
+
+<script>
+"use strict";
+/* ---------- 교재 기준값 ---------- */
+const WORDS = ["스파이더드론은", "적을", "정찰한다"];
+const E = [[1,0],[0,1],[1,1]];
+const P = [[0,0],[1,0],[2,0]];
+const BASE = () => ({ q:[0,2,2], k:[0,1,0], V:[[2,0],[0,2],[2,2]], listener:2, scale:true, mask:false });
+let S = BASE();
+let order = [0,1,2], posOn = true;
+let cmd = [0,0,2];
+
+/* ---------- 계산 (순수 함수) ---------- */
+function scoresOf(st, i){ return st.k.map(kj => st.q[i]*kj / (st.scale ? 2 : 1)); }
+function weightsOf(st, i, masked){
+  const ex = scoresOf(st,i).map((s,j) => (masked && j>i) ? 0 : Math.exp(s));
+  const sum = ex.reduce((a,b)=>a+b,0);
+  return { ex, sum, w: ex.map(e=>e/sum) };
+}
+function hOf(st, i, masked){
+  const w = weightsOf(st,i,masked).w;
+  return [0,1].map(c => w.reduce((a,wj,j)=>a+wj*st.V[j][c],0));
+}
+function classify(st){
+  const H = [0,1,2].map(i=>hOf(st,i,false));
+  const z = [0,1].map(c => (H[0][c]+H[1][c]+H[2][c])/3);
+  const sc = [z[0], z[1], 0];
+  const ex = sc.map(Math.exp), sum = ex.reduce((a,b)=>a+b,0);
+  const p = ex.map(e=>e/sum);
+  const labels = ["이동","정찰","보고"];
+  const mx = Math.max(...sc);
+  const win = labels.filter((_,i)=>Math.abs(sc[i]-mx)<1e-9);
+  return { H, z, sc, p, verdict: win.length>1 ? win.join(" · ")+" 동점" : win[0] };
+}
+
+/* ---------- 표시 도우미 ---------- */
+const $ = id => document.getElementById(id);
+const f3 = x => (Math.abs(x)<5e-7?0:x).toFixed(3);
+const vec = v => "(" + v.map(x => Number.isInteger(x)? x : f3(x)).join(", ") + ")";
+const v4 = x => "(" + x + ", 0, 0, 0)";
+const bar = (x, cls, max=1) => `<span class="bar ${cls||""}" style="width:${Math.max(0,Math.min(1,x/max))*120}px"></span>`;
+function heatColor(x){ const a = 0.12 + 0.78*x; return `rgba(31,107,74,${a.toFixed(3)})`; }
+
+/* ---------- 스테이션 1 ---------- */
+function render1(){
+  let h = "<tr><th>수신 순서</th><th>단어(토큰)</th><th>ID</th><th>단어 카드 E</th><th>위치 P</th><th>입력 X = E + P</th></tr>";
+  order.forEach((w,pos)=>{
+    const p = posOn ? P[pos] : [0,0];
+    const x = [E[w][0]+p[0], E[w][1]+p[1]];
+    h += `<tr><td>${pos+1}번째</td><td><span class="chip">${WORDS[w]}</span></td><td>${w+1}</td><td>${vec(E[w])}</td><td>${posOn?vec(P[pos]):"더하지 않음"}</td><td><b>${vec(x)}</b></td></tr>`;
+  });
+  $("t1").innerHTML = h;
+  const same = order.every((w,i)=>w===i);
+  $("n1").textContent = same ? "교재와 같은 순서입니다: 스파이더드론은 / 적을 / 정찰한다" : "순서를 바꾼 상태입니다. 이 스테이션의 순서는 아래 스테이션 계산에는 영향을 주지 않습니다.";
+}
+
+/* ---------- 스테이션 2 ---------- */
+function render2(){
+  const i = S.listener;
+  $("listenerSeg").innerHTML = WORDS.map((w,j)=>`<button data-l="${j}" class="${j===i?"on":""}">${w}</button>`).join("");
+  $("qSlider").value = S.q[i];
+  $("qVal").textContent = "Q = " + v4(S.q[i]);
+  $("scaleOn").checked = S.scale;
+  const sc = scoresOf(S,i), W = weightsOf(S,i,false), H = hOf(S,i,false);
+  let h = "<tr><th>화자</th><th>명패 K</th><th>내적 Q·K</th><th>점수</th><th>exp(점수)</th><th>마이크 감도 (가중치)</th><th>발언 V</th></tr>";
+  WORDS.forEach((w,j)=>{
+    const dot = S.q[i]*S.k[j];
+    h += `<tr class="${j===i?"me":""}"><td>${w}</td><td>${v4(S.k[j])}</td><td>${S.q[i]} × ${S.k[j]} = ${dot}</td><td>${S.scale? dot+" ÷ 2 = "+f3(sc[j]) : f3(sc[j])}</td><td>${f3(W.ex[j])}</td><td>${bar(W.w[j])}<b>${f3(W.w[j])}</b> (${Math.round(W.w[j]*100)}%)</td><td>${vec(S.V[j])}</td></tr>`;
+  });
+  $("t2").innerHTML = h;
+  const t = c => W.w.map((w,j)=>`${f3(w)}×${S.V[j][c]}`).join(" + ");
+  $("steps2").innerHTML =
+    `<div><b>① 점수</b> = ${vec(sc)}</div>`+
+    `<div><b>② 감도</b> = exp(점수) ÷ 합계 ${f3(W.sum)} = ${vec(W.w)}</div>`+
+    `<div><b>③ 보고 H</b> 첫째 성분 = ${t(0)} = ${f3(H[0])}</div>`+
+    `<div style="padding-left:5.2em">둘째 성분 = ${t(1)} = ${f3(H[1])}</div>`+
+    `<div class="result">“${WORDS[i]}” 입장의 본부 보고 H = ${vec(H)}</div>`+
+    `<div>${bar(H[0],"blue",3)}첫째 성분: “스파이더드론은” 쪽 정보 ${f3(H[0])}</div>`+
+    `<div>${bar(H[1],"amber",3)}둘째 성분: “적을” 쪽 정보 ${f3(H[1])}</div>`;
+}
+
+/* ---------- 스테이션 3, 4 ---------- */
+function heat(id, masked){
+  let h = "<tr><th></th>" + WORDS.map(w=>`<th>${w}</th>`).join("") + "</tr>";
+  WORDS.forEach((w,i)=>{
+    const W = weightsOf(S,i,masked).w;
+    h += `<tr class="${i===S.listener?"sel":""}"><th class="row" data-l="${i}">${w}<br><small>Q=${v4(S.q[i])}</small></th>`;
+    W.forEach((x,j)=>{
+      if(masked && j>i) h += `<td class="masked">가림</td>`;
+      else h += `<td style="background:${heatColor(x)}">${f3(x)}</td>`;
+    });
+    h += "</tr>";
+  });
+  $(id).innerHTML = h;
+}
+function render3(){
+  heat("heat3", false);
+  let h = "<tr><th>듣는 쪽</th><th>보고 H</th><th>행의 합</th></tr>";
+  WORDS.forEach((w,i)=>{
+    const W = weightsOf(S,i,false).w;
+    h += `<tr class="${i===S.listener?"me":""}"><td>${i+1} ${w}</td><td><b>${vec(hOf(S,i,false))}</b></td><td>${f3(W.reduce((a,b)=>a+b,0))}</td></tr>`;
+  });
+  $("t3").innerHTML = h;
+}
+function render4(){
+  $("maskOn").checked = S.mask;
+  heat("heat4", S.mask);
+  let h = "<tr><th>듣는 쪽</th><th>마스크 없는 H</th><th>" + (S.mask?"마스크 적용 H":"(마스크를 켜 보세요)") + "</th></tr>";
+  WORDS.forEach((w,i)=>{
+    const a = hOf(S,i,false), b = hOf(S,i,true);
+    const changed = Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]) > 1e-9;
+    h += `<tr><td>${i+1} ${w}</td><td>${vec(a)}</td><td>${S.mask? `<b>${vec(b)}</b> ${changed?"← 바뀜":"그대로"}` : "-"}</td></tr>`;
+  });
+  $("t4").innerHTML = h;
+}
+
+/* ---------- 스테이션 5 ---------- */
+function render5(){
+  const C = classify(S);
+  $("steps5").innerHTML =
+    `<div><b>세 보고</b> ${C.H.map((h,i)=>`${WORDS[i]} ${vec(h)}`).join(" · ")}</div>`+
+    `<div><b>상황판 z</b> = 세 보고의 평균 = ${vec(C.z)}</div>`+
+    `<div><b>점수표</b> (이동, 정찰, 보고) = (z의 첫 성분, z의 둘째 성분, 0) = ${vec(C.sc)}</div>`;
+  let h = "<tr><th>유형</th><th>점수</th><th>확률 (softmax)</th></tr>";
+  ["이동","정찰","보고"].forEach((l,i)=>{
+    h += `<tr><td>${l}</td><td>${f3(C.sc[i])}</td><td>${bar(C.p[i], i===1?"":"gray")}<b>${f3(C.p[i])}</b></td></tr>`;
+  });
+  $("t5").innerHTML = h;
+  $("verdict").textContent = C.verdict;
+}
+
+/* ---------- 스테이션 6: 응용 ---------- */
+function renderAdv(){
+  $("adv").innerHTML = WORDS.map((w,j)=>`
+    <div class="box"><h5>${j+1} ${w}</h5>
+      <div>관심사 Q <input type="range" min="0" max="6" step="1" value="${S.q[j]}" data-adv="q" data-j="${j}"><span>${v4(S.q[j])}</span></div>
+      <div>명패 K <input type="range" min="0" max="3" step="1" value="${S.k[j]}" data-adv="k" data-j="${j}"><span>${v4(S.k[j])}</span></div>
+      <div>발언 V1 <input type="range" min="0" max="4" step="1" value="${S.V[j][0]}" data-adv="v0" data-j="${j}"><span>${S.V[j][0]}</span></div>
+      <div>발언 V2 <input type="range" min="0" max="4" step="1" value="${S.V[j][1]}" data-adv="v1" data-j="${j}"><span>${S.V[j][1]}</span></div>
+    </div>`).join("");
+  const b = BASE();
+  const same = JSON.stringify([S.q,S.k,S.V,S.scale])===JSON.stringify([b.q,b.k,b.V,b.scale]);
+  $("stateNote").textContent = same ? "지금은 교재 값입니다." : "교재와 다른 값이 들어 있습니다.";
+}
+const mk = o => Object.assign(BASE(), o);
+const PROBS = [
+  { t:"응용 1. 관심사가 세 배라면",
+    d:"지휘관이 “정찰한다”의 관심사를 세 배로 강조해 Q = (6, 0, 0, 0)이 되었습니다. “적을”에게 주는 마이크 감도는 얼마일까요? (힌트: exp(3) = 20.086)",
+    st:()=>mk({q:[0,2,6],listener:2}), go:"s2", kind:"num",
+    ans:st=>weightsOf(st,2,false).w[1],
+    ex:a=>`점수는 (0, 3, 0), 지수값은 (1, 20.086, 1), 합계 22.086이므로 20.086 ÷ 22.086 = ${f3(a)}입니다. 관심사가 강해질수록 한 화자에게 감도가 쏠립니다.` },
+  { t:"응용 2. 명패가 하나 더 맞는다면",
+    d:"“스파이더드론은”의 명패도 K = (1, 0, 0, 0)으로 바뀌었습니다. “정찰한다”(Q = 2) 입장에서 “적을”의 감도는 얼마일까요? 0.576보다 커질지 작아질지 먼저 예상하세요.",
+    st:()=>mk({k:[1,1,0],listener:2}), go:"s2", kind:"num",
+    ans:st=>weightsOf(st,2,false).w[1],
+    ex:a=>`점수가 (1, 1, 0)이 되어 지수값 (2.718, 2.718, 1), 합계 6.436입니다. 2.718 ÷ 6.436 = ${f3(a)}로 작아집니다. 관심사와 맞는 화자가 둘이 되면 감도를 나눠 갖습니다.` },
+  { t:"응용 3. 크기 조절을 빼먹으면",
+    d:"실수로 ÷ 2를 빼먹었습니다. “정찰한다”(Q = 2)의 보고 H에서 둘째 성분은 얼마가 될까요?",
+    st:()=>mk({scale:false,listener:2}), go:"s2", kind:"num",
+    ans:st=>hOf(st,2,false)[1],
+    ex:a=>`점수가 (0, 2, 0)이 되어 감도는 (0.107, 0.787, 0.107)입니다. 둘째 성분은 0.787×2 + 0.107×2 = ${f3(a)}입니다(교재처럼 반올림한 감도로 계산하면 1.788). 1교시 마무리 문제의 Q = 4와 같은 결과입니다.` },
+  { t:"응용 4. 마스크를 켠 채로 관심사가 강해지면",
+    d:"마스크를 켠 상태에서 “적을”의 관심사가 Q = (4, 0, 0, 0)이 되었습니다. “적을” 입장에서 자기 자신에게 주는 감도는 얼마일까요? (힌트: exp(2) = 7.389)",
+    st:()=>mk({q:[0,4,2],mask:true,listener:1}), go:"s4", kind:"num",
+    ans:st=>weightsOf(st,1,true).w[1],
+    ex:a=>`점수 (0, 2, 0)에서 3번 화자를 가리면 지수값은 (1, 7.389, 0), 합계 8.389입니다. 7.389 ÷ 8.389 = ${f3(a)}입니다. 가려진 화자는 분모에서도 빠집니다.` },
+  { t:"응용 5. 발언이 바뀌면 판단도 바뀔까",
+    d:"“적을”의 발언이 V = (0, 2)에서 (2, 0)으로 바뀌었습니다. 감도는 그대로입니다. 드론의 최종 판단은 무엇이 될까요?",
+    st:()=>mk({V:[[2,0],[2,0],[2,2]]}), go:"s5", kind:"choice", opts:["이동","정찰","보고"],
+    ans:st=>classify(st).verdict,
+    ex:(a,st)=>{const C=classify(st);return `감도는 같지만 섞는 내용이 달라져 z = ${vec(C.z)}가 됩니다. 첫 성분이 더 크므로 ${a}입니다. 감도(Q·K)는 “누구 말을 들을지”를, 발언(V)은 “무슨 내용을 가져올지”를 정합니다.`} },
+  { t:"응용 6. 내가 설계하는 감청",
+    d:"응용 실험실의 슬라이더를 자유롭게 움직여, 드론의 최종 판단이 “이동”이 되도록 만들어 보세요. 단, “적을”의 발언 V는 (0, 2) 그대로 두어야 합니다.",
+    kind:"design",
+    check:st=>st.V[1][0]===0 && st.V[1][1]===2 && classify(st).verdict==="이동",
+    ex:()=>"여러 답이 있습니다. 예를 들어 “스파이더드론은”의 명패 K를 2로 올리면 드론이 그 화자의 발언 (2, 0)을 더 많이 듣게 됩니다. “스파이더드론은”의 발언 V1을 4로 키우는 방법도 있습니다. 어떤 방법을 썼는지 옆 사람에게 설명해 보세요." }
+];
+function renderProbs(){
+  $("probs").innerHTML = PROBS.map((p,n)=>{
+    let input = "";
+    if(p.kind==="num") input = `<input class="ans" type="text" inputmode="decimal" id="a${n}" placeholder="예: 0.576"> <button class="btn fill small" data-check="${n}">채점</button>`;
+    if(p.kind==="choice") input = `<span class="seg">${p.opts.map(o=>`<button data-choice="${n}" data-o="${o}">${o}</button>`).join("")}</span>`;
+    if(p.kind==="design") input = `<button class="btn fill small" data-check="${n}">지금 설정으로 채점</button>`;
+    const setbtn = p.st ? `<button class="btn small" data-set="${n}">이 설정으로 맞추기</button>` : `<a class="btn small" style="text-decoration:none;display:inline-block" href="#s6">응용 실험실로</a>`;
+    return `<div class="prob"><h4>${p.t}</h4><div>${p.d}</div><div class="row">${setbtn}${input}<span class="fb" id="fb${n}"></span></div><div class="note" id="ex${n}"></div></div>`;
+  }).join("");
+}
+function grade(n, given){
+  const p = PROBS[n], fb = $("fb"+n), ex = $("ex"+n);
+  if(p.kind==="design"){
+    const ok = p.check(S);
+    fb.className = "fb " + (ok?"ok":"no");
+    fb.textContent = ok ? "성공입니다. 판단이 이동으로 바뀌었습니다." : (classify(S).verdict==="이동" ? "“적을”의 발언은 (0, 2)로 두어야 합니다." : `아직 판단이 “${classify(S).verdict}”입니다.`);
+    ex.textContent = ok ? p.ex() : "";
+    return;
+  }
+  const st = p.st(), a = p.ans(st);
+  let ok;
+  if(p.kind==="num"){
+    const g = parseFloat(String(given).replace(",", "."));
+    if(isNaN(g)){ fb.className="fb no"; fb.textContent="숫자를 적어 주세요."; return; }
+    ok = Math.abs(g-a) <= 0.006;
+  } else ok = (given===a);
+  fb.className = "fb " + (ok?"ok":"no");
+  fb.textContent = ok ? "정답입니다." : "다시 생각해 보세요. “이 설정으로 맞추기”를 눌러 직접 확인할 수 있습니다.";
+  ex.textContent = ok ? p.ex(p.kind==="num"?a:a, st) : "";
+}
+
+/* ---------- 스테이션 7 ---------- */
+const VOC = ["드론","이동","정찰"], IDF = [1,2,3];
+function render7(){
+  $("cmd7").innerHTML = "명령: " + (cmd.length ? cmd.map(c=>`<span class="chip">${VOC[c]}</span>`).join("") : "<span class='note'>(비어 있음)</span>");
+  const tf = VOC.map((_,i)=>cmd.filter(c=>c===i).length);
+  const ti = tf.map((x,i)=>x*IDF[i]);
+  const mx = Math.max(1,...ti);
+  let h = "<tr><th>단어</th><th>횟수 (빈도)</th><th>단서의 가치 (IDF)</th><th>횟수 × 가치 (TF-IDF)</th></tr>";
+  VOC.forEach((w,i)=>{ h += `<tr><td>${w}</td><td>${tf[i]}</td><td>${IDF[i]}</td><td>${bar(ti[i],"blue",mx)}<b>${ti[i]}</b></td></tr>`; });
+  h += `<tr><td><b>벡터</b></td><td><b>${vec(tf)}</b></td><td></td><td><b>${vec(ti)}</b></td></tr>`;
+  $("t7").innerHTML = h;
+}
+
+/* ---------- 스테이션 8 ---------- */
+let CM = [6,4,2,8];
+function render8(setInputs){
+  const ids = ["tp","fn","fp","tn"];
+  if(setInputs) ids.forEach((id,i)=>$(id).value = CM[i]);
+  const [tp,fn,fp,tn] = CM, tot = tp+fn+fp+tn;
+  const d = (a,b)=> b===0 ? null : a/b;
+  const show = (name, a, b, mean) => { const v = d(a,b); return `<div><b>${name}</b> = ${a} ÷ ${b} = ${v===null?"계산 불가 (분모 0)":v.toFixed(3)} <span class="note">${mean}</span></div>`; };
+  const pr = d(tp,tp+fp), rc = d(tp,tp+fn);
+  const f1 = (pr===null||rc===null||pr+rc===0) ? null : 2*pr*rc/(pr+rc);
+  $("steps8").innerHTML =
+    show("정확도", tp+tn, tot, "전체 중 맞힌 비율") +
+    show("정밀도", tp, tp+fp, "양성이라고 예측한 것 중 맞힌 비율") +
+    show("재현율", tp, tp+fn, "실제 양성 중 찾아낸 비율") +
+    `<div><b>F1</b> = ${f1===null?"계산 불가":f1.toFixed(3)} <span class="note">정밀도와 재현율의 조화평균</span></div>`;
+}
+
+/* ---------- 퀴즈 ---------- */
+const QUIZ = [
+  { q:"(0, 1, 0), (0.212, 0.576, 0.212), (0.848, 1.576)은 순서대로 무엇인가요?", o:["가중치, 점수, 라벨","점수, 가중치(감도), 새 표현(보고)","임베딩, 위치, 입력"], a:1, e:"Q와 K를 비교한 점수, softmax로 만든 합 1의 비율, 그 비율로 V를 섞은 벡터입니다." },
+  { q:"명패(K)와 발언(V)의 역할로 맞는 것은?", o:["K는 누구 말을 들을지 정하는 비교에, V는 실제로 섞는 내용에 쓴다","K와 V는 같은 것이다","V로 점수를 계산하고 K를 섞는다"], a:0, e:"Q·K로 감도를 정하고, 그 감도만큼 V를 섞습니다." },
+  { q:"관심사(Q)가 강해지면 감도는 어떻게 되나요?", o:["모든 화자에게 고르게 퍼진다","점수가 높은 화자에게 더 쏠린다","변하지 않는다"], a:1, e:"Q = 2, 4, 6에서 “적을”의 감도가 0.576, 0.787, 0.909로 커졌습니다." },
+  { q:"마스크로 한 화자를 가리면?", o:["그 화자의 감도만 0이 되고 나머지는 그대로","가린 화자의 감도는 0, 나머지는 새 합계로 다시 나눈다","모든 감도가 0이 된다"], a:1, e:"감도의 합은 여전히 1이어야 하므로 남은 화자끼리 다시 배분합니다." },
+  { q:"Attention 가중치 0.576과 최종 분류 확률 0.543은 같은 종류의 숫자인가요?", o:["같다. 둘 다 합이 1이므로","다르다. 하나는 단어끼리 얼마나 듣는가, 하나는 어느 유형인가","다르다. 가중치는 합이 1이 아니다"], a:1, e:"둘 다 합이 1인 비율이지만 만들어지는 단계와 뜻이 다릅니다." },
+  { q:"정찰 명령을 놓치면 안 되는 임무에서 가장 먼저 볼 지표는?", o:["정확도","정밀도","재현율"], a:2, e:"재현율은 실제 정찰 명령 가운데 찾아낸 비율입니다." }
+];
+let quizDone = {};
+function renderQuiz(){
+  $("quiz").innerHTML = QUIZ.map((x,n)=>`<div class="q"><p>${n+1}. ${x.q}</p>${x.o.map((o,i)=>`<button class="opt" data-q="${n}" data-i="${i}">${o}</button>`).join("")}<div class="exp" id="qe${n}">${x.e}</div></div>`).join("");
+}
+
+/* ---------- 전체 갱신 ---------- */
+function renderAll(){ render1(); render2(); render3(); render4(); render5(); renderAdv(); render7(); }
+function resetAll(){ S = BASE(); order=[0,1,2]; posOn=true; $("posOn").checked=true; cmd=[0,0,2]; CM=[6,4,2,8]; render8(true); renderAll(); }
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener("click", ev=>{
+  const t = ev.target.closest("button, th.row"); if(!t) return;
+  const d = t.dataset;
+  if(d.swap!==undefined){ const i=+d.swap; [order[i],order[i+1]]=[order[i+1],order[i]]; render1(); }
+  else if(d.l!==undefined){ S.listener=+d.l; renderAll(); }
+  else if(d.preset!==undefined){ S.q[S.listener]=+d.preset; renderAll(); }
+  else if(d.set!==undefined){ const p=PROBS[+d.set]; S=p.st(); renderAll(); document.getElementById(p.go).scrollIntoView(); }
+  else if(d.check!==undefined){ const n=+d.check; grade(n, PROBS[n].kind==="num" ? $("a"+n).value : null); }
+  else if(d.choice!==undefined){ grade(+d.choice, d.o); }
+  else if(d.add!==undefined){ if(cmd.length<8) cmd.push(+d.add); render7(); }
+  else if(d.cm!==undefined){ CM=d.cm.split(",").map(Number); render8(true); }
+  else if(d.q!==undefined){
+    const n=+d.q, i=+d.i, x=QUIZ[n];
+    document.querySelectorAll(`button.opt[data-q="${n}"]`).forEach(b=>b.classList.remove("right","wrong"));
+    t.classList.add(i===x.a?"right":"wrong");
+    if(quizDone[n]===undefined) quizDone[n] = (i===x.a);
+    if(i===x.a) $("qe"+n).style.display="block";
+    const n1=Object.keys(quizDone).length, ok=Object.values(quizDone).filter(Boolean).length;
+    $("quizScore").textContent = `첫 시도에 맞힌 문제: ${ok} / ${QUIZ.length}` + (n1<QUIZ.length?` (푼 문제 ${n1}개)`:"");
+  }
+  else if(t.id==="resetAll"||t.id==="reset6") resetAll();
+  else if(t.id==="clr7"){ cmd=[]; render7(); }
+  else if(t.id==="ex7"){ cmd=[0,0,2]; render7(); }
+});
+document.addEventListener("input", ev=>{
+  const t = ev.target, d = t.dataset;
+  if(t.id==="qSlider"){ S.q[S.listener]=+t.value; render2(); render3(); render4(); render5(); renderAdv(); }
+  else if(t.id==="scaleOn"){ S.scale=t.checked; renderAll(); }
+  else if(t.id==="maskOn"){ S.mask=t.checked; render4(); }
+  else if(t.id==="posOn"){ posOn=t.checked; render1(); }
+  else if(d.adv){
+    const j=+d.j, v=+t.value;
+    if(d.adv==="q") S.q[j]=v; else if(d.adv==="k") S.k[j]=v; else if(d.adv==="v0") S.V[j][0]=v; else S.V[j][1]=v;
+    t.nextElementSibling.textContent = (d.adv==="q"||d.adv==="k") ? v4(v) : v;
+    render2(); render3(); render4(); render5();
+    const b = BASE();
+    $("stateNote").textContent = JSON.stringify([S.q,S.k,S.V,S.scale])===JSON.stringify([b.q,b.k,b.V,b.scale]) ? "지금은 교재 값입니다." : "교재와 다른 값이 들어 있습니다.";
+  }
+  else if(["tp","fn","fp","tn"].includes(t.id)){
+    CM = ["tp","fn","fp","tn"].map(id=>Math.max(0, Math.floor(+$(id).value||0))); render8(false);
+  }
+});
+
+renderProbs(); renderQuiz(); render8(true); renderAll();
+</script>
+</body>
+</html>
