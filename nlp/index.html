@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문장 분류 노코딩 실습: 스파이더드론의 명령 분류 훈련</title>
+<style>
+:root{
+  --ink:#13283a; --ink2:#44556a; --muted:#6b7a8c; --bg:#f6f7f2; --card:#ffffff; --line:#d9dfe3;
+  --navy:#13283a; --green:#1f6b4a; --green-bg:#e6f0ea; --amber:#9a5b13; --amber-bg:#f9f1e4;
+  --blue:#2b5fa8; --blue-bg:#e8eef8; --red:#a33a2e; --red-bg:#f8e9e6;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;line-height:1.6;font-size:16px}
+header.top{background:var(--navy);color:#fff;padding:36px 20px 28px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header.top h1{margin:0 0 8px;font-size:28px;line-height:1.3}
+header.top p{margin:4px 0;color:#cfd8e2}
+.order{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:10px;background:#20405c;color:#fff;font-weight:600}
+nav.toc{position:sticky;top:0;z-index:20;background:#fffffff2;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.toc .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;align-items:center}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+nav.toc a:hover{border-color:var(--navy)}
+nav.toc button{flex:none;margin-left:auto}
+main{padding:24px 0 60px}
+h2.part{margin:36px 0 6px;font-size:22px}
+p.partdesc{margin:0 0 14px;color:var(--ink2)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;scroll-margin-top:64px}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--green-bg);color:var(--green);margin-bottom:6px}
+.badge.app{background:var(--amber-bg);color:var(--amber)}
+.badge.w2{background:var(--blue-bg);color:var(--blue)}
+section.card h3{margin:2px 0 6px;font-size:21px}
+.analogy{margin:6px 0 14px;padding:10px 14px;border-left:4px solid var(--green);background:var(--green-bg);border-radius:0 10px 10px 0;font-size:15px}
+.analogy b{color:var(--green)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0;padding:12px 14px;background:#f1f4f6;border-radius:12px}
+.controls label{font-size:14px;font-weight:600;color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--navy);color:#fff}
+button.btn{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:7px 12px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+button.btn:hover{background:var(--navy);color:#fff}
+button.btn.fill{background:var(--navy);color:#fff}
+button.btn.small{padding:4px 9px;font-size:13px}
+input[type=range]{width:170px;accent-color:var(--navy);vertical-align:middle}
+input[type=number],input[type=text].ans{width:92px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.val{display:inline-block;min-width:92px;font-weight:700;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
+tr.me td{background:#fffbe9}
+.tablewrap{overflow-x:auto}
+.bar{display:inline-block;height:14px;border-radius:4px;background:var(--green);vertical-align:middle;margin-right:8px;transition:width .2s}
+.bar.amber{background:var(--amber)} .bar.blue{background:var(--blue)} .bar.gray{background:#b9c2cc}
+.steps{background:#f7f9fa;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-variant-numeric:tabular-nums}
+.steps div{margin:3px 0}
+.steps b{color:var(--navy)}
+.result{font-size:18px;font-weight:700;color:var(--green)}
+.note{font-size:14px;color:var(--muted);margin:8px 0}
+.try{margin-top:14px;padding:14px 16px;background:var(--amber-bg);border-radius:12px}
+.try h4{margin:0 0 6px;color:var(--amber);font-size:16px}
+.try ol{margin:0;padding-left:20px}
+.try li{margin:5px 0}
+details{margin-top:8px}
+details summary{cursor:pointer;font-weight:700;color:var(--amber)}
+details div{margin-top:6px}
+.heat{border-collapse:separate;border-spacing:4px;width:auto}
+.heat th{background:none;color:var(--ink2);font-size:13px;padding:4px 8px;text-align:center}
+.heat th.row{text-align:right;cursor:pointer}
+.heat td{width:104px;height:54px;text-align:center;border:0;border-radius:10px;font-weight:700;color:#0d2233}
+.heat td.masked{background:repeating-linear-gradient(45deg,#e3e6e9,#e3e6e9 6px,#f3f4f5 6px,#f3f4f5 12px)!important;color:#8a94a0;font-weight:500}
+.heat tr.sel th.row{color:var(--navy);text-decoration:underline}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr} header.top h1{font-size:23px} .heat td{width:78px}}
+.chip{display:inline-block;padding:6px 12px;border-radius:10px;background:var(--blue-bg);color:var(--blue);font-weight:700;margin:2px}
+.verdict{display:inline-block;padding:8px 16px;border-radius:12px;background:var(--green);color:#fff;font-size:20px;font-weight:800}
+.prob{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.prob h4{margin:0 0 6px;font-size:17px}
+.prob .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.fb{font-weight:700}
+.fb.ok{color:var(--green)} .fb.no{color:var(--red)}
+.quiz .q{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+.quiz .q p{margin:0 0 8px;font-weight:700}
+.quiz button.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.quiz button.opt.right{background:var(--green-bg);border-color:var(--green)}
+.quiz button.opt.wrong{background:var(--red-bg);border-color:var(--red)}
+.quiz .exp{display:none;margin-top:6px;font-size:14px;color:var(--ink2)}
+.adv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.adv{grid-template-columns:1fr}}
+.adv .box{border:1px solid var(--line);border-radius:12px;padding:12px}
+.adv .box h5{margin:0 0 6px;font-size:15px}
+.adv .box div{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+.adv input[type=range]{width:110px}
+footer{color:var(--muted);font-size:13px;padding:20px 0 40px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>문장 분류 노코딩 실습<br>스파이더드론의 명령 분류 훈련</h1>
+    <p>최신인공지능트렌드 · 2주차 자연어 처리(문장 분류) 교재를 따라가는 실습입니다.</p>
+    <p>코드를 쓰지 않습니다. 버튼과 슬라이더만 움직여서, 교재에서 손으로 계산한 숫자가 어떻게 바뀌는지 확인합니다.</p>
+    <div class="order">훈련 목표: 명령이 이동 · 정찰 · 보고 중 어느 유형인지 판단하기</div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#s1">1 단어 체크리스트</a>
+    <a href="#s2">2 유형별 채점표</a>
+    <a href="#s3">3 모의평가와 실전평가</a>
+    <a href="#s4">4 오인 기록표</a>
+    <a href="#s5">5 응용 문제</a>
+    <a href="#s9">정리 퀴즈</a>
+    <a href="../transformer/">1주차 실습으로</a>
+    <button class="btn small" id="resetAll" title="모든 값을 교재 숫자로 되돌립니다">교재 값으로 초기화</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<h2 class="part">1부. 교재 예제 따라가기 (2주차)</h2>
+<p class="partdesc">1주차 마지막 문제의 점수표(이동 = z의 첫 성분, 정찰 = 둘째 성분)는 우리가 정해 준 규칙이었습니다. 2주차에는 드론이 여러 명령으로 그 규칙을 학습하고, 사람은 결과를 채점합니다. 각 스테이션의 “해 보기”를 순서대로 하세요.</p>
+
+<section class="card" id="s1">
+  <span class="badge w2">스테이션 1 · 문제 1, 2</span>
+  <h3>단어 체크리스트: 횟수 × 단서의 가치</h3>
+  <div class="analogy"><b>임무 비유</b> 훈련소의 드론은 체크리스트의 단어가 명령에 몇 번 나왔는지 셉니다(빈도). 모든 명령에 나오는 “드론”은 유형을 알려 주지 못하므로 단서의 가치(IDF)가 낮습니다. 횟수 × 가치가 TF-IDF입니다.</div>
+  <div class="tablewrap"><table>
+    <tr><th>가상 명령 4건</th><th>드론</th><th>이동</th><th>정찰</th></tr>
+    <tr><td>명령 1 · 드론 동쪽 도로로 이동</td><td>있음</td><td>있음</td><td>-</td></tr>
+    <tr><td>명령 2 · 드론 이동 후 대기</td><td>있음</td><td>있음</td><td>-</td></tr>
+    <tr><td>명령 3 · 드론 배터리 상태 보고</td><td>있음</td><td>-</td><td>-</td></tr>
+    <tr><td>명령 4 · 드론 북쪽 고지 정찰</td><td>있음</td><td>-</td><td>있음</td></tr>
+    <tr><td><b>등장한 명령 수</b></td><td><b>4</b></td><td><b>2</b></td><td><b>1</b></td></tr>
+    <tr><td><b>단서의 가치 (제공 IDF)</b></td><td><b>1</b></td><td><b>2</b></td><td><b>3</b></td></tr>
+  </table></div>
+  <div class="controls">
+    <label>명령에 넣을 단어</label>
+    <button class="btn small" data-add="0">드론 +</button>
+    <button class="btn small" data-add="1">이동 +</button>
+    <button class="btn small" data-add="2">정찰 +</button>
+    <button class="btn small" data-add="3">촬영 + (체크리스트에 없는 단어)</button>
+    <button class="btn small" id="clr1">비우기</button>
+    <button class="btn small" id="ex1">교재 예 (드론, 드론, 정찰)</button>
+  </div>
+  <p id="cmd1"></p>
+  <div class="tablewrap"><table id="t1"></table></div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>교재 예를 누르고 빈도 (2, 0, 1), TF-IDF (2, 0, 3)을 확인하세요.</li>
+      <li>“드론”이 두 번 나왔는데 왜 한 번 나온 “정찰”의 값이 더 큰가요?</li>
+      <li>“드론, 정찰, 드론”과 “정찰, 드론, 드론”을 각각 만들어 보세요. 두 벡터가 다른가요? 1주차의 감청과 무엇이 다른가요?</li>
+      <li>“촬영”을 넣어 보세요. 벡터가 바뀌나요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: “드론”은 모든 명령에 나와 IDF가 1이고, “정찰”은 한 명령에만 나와 IDF가 3이기 때문입니다. 2 × 1 = 2, 1 × 3 = 3입니다.<br>
+      3번: 같습니다. 체크리스트는 횟수만 세므로 순서와 문맥을 보지 못합니다. 1주차의 감청(Attention)은 위치 정보를 더하고 단어끼리 서로 참고했습니다.<br>
+      4번: 바뀌지 않습니다. 체크리스트에 칸이 없는 단어는 반영되지 않고, 그 단어의 정보는 사라집니다.
+    </div></details>
+  </div>
+</section>
+
+<section class="card" id="s2">
+  <span class="badge w2">스테이션 2 · 문제 3</span>
+  <h3>유형별 채점표: 평균 내고 가장 높은 점수 고르기</h3>
+  <div class="analogy"><b>임무 비유</b> 1주차 마무리 문제와 같은 방법입니다. 토큰별 보고를 평균 내어 상황판 한 장(z)을 만들고, 유형별 채점표에서 가장 높은 점수를 고릅니다. 채점표는 이동 = z의 첫 성분, 정찰 = 둘째 성분, 보고 = 0입니다.</div>
+  <div class="controls" id="hctl"></div>
+  <div class="steps" id="steps2"></div>
+  <div class="tablewrap"><table id="t2"></table></div>
+  <p>드론의 판단: <span class="verdict" id="verdict2"></span></p>
+  <div class="note">확률은 드론이 그 유형을 고르는 출력일 뿐, 정답의 보증이 아닙니다. 맞았는지는 사람이 붙인 정답과 비교해야 알 수 있습니다.</div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>교재 값 h1 = (2, 0), h2 = (0, 4)에서 z = (1, 2), 확률이 약 (0.24, 0.67, 0.09)인지 확인하세요.</li>
+      <li>h2를 (0, 1)로 바꾸면 판단이 어떻게 되나요? (교재의 도전 문제)</li>
+      <li>정찰 확률이 0.67이면 이 명령은 반드시 정찰 명령인가요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: z = (1, 0.5), 점수 (1, 0.5, 0)이 되어 이동으로 바뀝니다.<br>
+      3번: 아닙니다. 확률은 모델의 출력이고, 실제 정답과 비교해야 맞았는지 알 수 있습니다. 그래서 스테이션 3과 4의 평가가 필요합니다.
+    </div></details>
+  </div>
+</section>
+
+<section class="card" id="s3">
+  <span class="badge w2">스테이션 3 · 학습 · 검증 · 시험</span>
+  <h3>모의평가로 고르고, 실전평가는 마지막에 한 번</h3>
+  <div class="analogy"><b>임무 비유</b> 드론은 훈련 문장(학습 72개)으로 배우고, 모의평가(검증 24개)로 어떤 방식이 나은지 고르고, 실전평가(시험 24개)는 맨 마지막에 한 번만 봅니다.</div>
+  <div class="tablewrap"><table>
+    <tr><th>모형</th><th>문장을 숫자로 바꾸는 방식</th><th>모의평가 정확도</th><th>모의평가 macro F1</th></tr>
+    <tr><td>단어 체크리스트 (단어 TF-IDF)</td><td>1개 및 2개 단어 조합</td><td>0.5000</td><td>0.4222</td></tr>
+    <tr><td>문자 체크리스트 (문자 TF-IDF)</td><td>2~4개 연속 문자</td><td>0.7083</td><td>0.6935</td></tr>
+  </table></div>
+  <div class="controls">
+    <label>실전에 내보낼 모형을 고르세요</label>
+    <span class="seg"><button data-pick="0">단어 체크리스트</button><button data-pick="1">문자 체크리스트</button></span>
+    <span class="fb" id="fb3"></span>
+  </div>
+  <div id="test3"></div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>모의평가 결과만 보고 모형을 고르세요. 고른 뒤에야 실전평가 결과가 열립니다.</li>
+      <li>실전평가 점수를 본 뒤에 모형을 바꾸면 왜 안 될까요?</li>
+      <li>한국어에서 단어 체크리스트가 약했던 이유를 “고지로”, “고지를”로 설명해 보세요.</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: 실전평가 자료에 맞춰진 방식이 골라져, 새 명령에 대한 실력을 과대평가하게 됩니다. 시험 자료도 선택 과정에 쓰인 셈이 됩니다.<br>
+      3번: 조사가 붙으면 띄어쓰기 단위의 단어가 달라져, 학습에서 못 본 형태가 나오면 단서를 잃습니다. 문자 조각은 “고지”, “정찰” 같은 글자를 공유해 조금 더 버팁니다. 다만 이것은 작은 가상 자료에서의 설명입니다.
+    </div></details>
+  </div>
+</section>
+
+<section class="card" id="s4">
+  <span class="badge w2">스테이션 4 · 문제 4와 마무리 문제</span>
+  <h3>오인 기록표: 정확도, 정밀도, 재현율</h3>
+  <div class="analogy"><b>임무 비유</b> 드론이 정찰 명령을 놓쳤는지, 정찰이 아닌데 정찰이라고 했는지를 나눠 적은 표가 오인 기록표(혼동행렬)입니다.</div>
+  <div class="controls">
+    <span class="seg">
+      <button data-cm="6,4,2,8">문제 4 (정찰)</button>
+      <button data-cm="7,3,1,9">마무리 문제 (이동)</button>
+      <button data-cm="0,10,0,10">전부 “나머지”로 예측</button>
+    </span>
+  </div>
+  <div class="tablewrap"><table id="t4">
+    <tr><th>실제 \ 예측</th><th>양성으로 예측</th><th>나머지로 예측</th></tr>
+    <tr><td>실제 양성</td><td>맞힘 <input type="number" id="tp" min="0" max="99"></td><td>놓침 <input type="number" id="fn" min="0" max="99"></td></tr>
+    <tr><td>실제 나머지</td><td>잘못 표시 <input type="number" id="fp" min="0" max="99"></td><td>맞게 넘김 <input type="number" id="tn" min="0" max="99"></td></tr>
+  </table></div>
+  <div class="steps" id="steps4"></div>
+  <div class="try">
+    <h4>해 보기</h4>
+    <ol>
+      <li>“문제 4”에서 정확도 0.70, 정밀도 0.75, 재현율 0.60인지 확인하세요.</li>
+      <li>“마무리 문제”와 비교하세요. 이 드론은 이동 명령과 정찰 명령 중 어느 쪽을 더 잘 찾아내나요?</li>
+      <li>“전부 나머지로 예측”을 누르세요. 정확도는 0.50인데 재현율은 얼마인가요? 무엇을 알 수 있나요?</li>
+    </ol>
+    <details><summary>정답 보기</summary><div>
+      2번: 재현율 기준으로 이동 0.70이 정찰 0.60보다 높으므로 이동 명령을 더 잘 찾아냅니다.<br>
+      3번: 재현율은 0입니다. 정찰을 하나도 찾지 못해도 정확도는 절반이 나올 수 있으므로, 정확도만으로는 부족합니다.
+    </div></details>
+  </div>
+</section>
+
+<h2 class="part">2부. 응용 실습 문제</h2>
+<p class="partdesc">교재에 없는 상황입니다. 먼저 답을 예상해서 적고, “이 설정으로 맞추기”를 눌러 위 스테이션에서 직접 확인한 다음 채점하세요.</p>
+
+<section class="card" id="s5">
+  <span class="badge app">스테이션 5 · 응용</span>
+  <h3>응용 문제</h3>
+  <div id="probs"></div>
+</section>
+
+<section class="card quiz" id="s9">
+  <span class="badge">정리 퀴즈</span>
+  <h3>훈련과 채점을 구분할 수 있나요?</h3>
+  <div id="quiz"></div>
+  <p class="result" id="quizScore"></p>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  이 페이지의 숫자는 수업용으로 정한 가상 예제입니다. 모의평가와 실전평가 점수는 직접 작성한 가상 명령 120문장으로 수업 준비 때 실행한 결과이며, 실제 부대나 무기 체계의 자료와 관계가 없습니다.
+</div></footer>
+
+<script>
+"use strict";
+const VOC = ["드론","이동","정찰"], IDF = [1,2,3], EXTRA = "촬영";
+const BASE = () => ({ cmd:[0,0,2], h:[[2,0],[0,4]], cm:[6,4,2,8], pick:null });
+let S = BASE();
+
+/* ---------- 계산 (순수 함수) ---------- */
+function tfidf(cmd){ const tf = VOC.map((_,i)=>cmd.filter(c=>c===i).length); return { tf, ti: tf.map((x,i)=>x*IDF[i]) }; }
+function classify(h){
+  const z = [0,1].map(c => (h[0][c]+h[1][c])/2);
+  const sc = [z[0], z[1], 0], ex = sc.map(Math.exp), sum = ex.reduce((a,b)=>a+b,0), p = ex.map(e=>e/sum);
+  const labels = ["이동","정찰","보고"], mx = Math.max(...sc);
+  const win = labels.filter((_,i)=>Math.abs(sc[i]-mx)<1e-9);
+  return { z, sc, p, verdict: win.length>1 ? win.join(" · ")+" 동점" : win[0] };
+}
+function metrics(cm){
+  const [tp,fn,fp,tn] = cm, tot = tp+fn+fp+tn, d = (a,b)=> b===0 ? null : a/b;
+  const acc = d(tp+tn,tot), pr = d(tp,tp+fp), rc = d(tp,tp+fn);
+  const f1 = (pr===null||rc===null||pr+rc===0) ? null : 2*pr*rc/(pr+rc);
+  return { tot, acc, pr, rc, f1 };
+}
+
+/* ---------- 표시 ---------- */
+const $ = id => document.getElementById(id);
+const f3 = x => (Math.abs(x)<5e-7?0:x).toFixed(3);
+const vec = v => "(" + v.map(x => Number.isInteger(x)? x : f3(x)).join(", ") + ")";
+const bar = (x, cls, max=1) => `<span class="bar ${cls||""}" style="width:${Math.max(0,Math.min(1,x/max))*120}px"></span>`;
+
+function render1(){
+  $("cmd1").innerHTML = "명령: " + (S.cmd.length ? S.cmd.map(c=>`<span class="chip">${c===3?EXTRA:VOC[c]}</span>`).join("") : "<span class='note'>(비어 있음)</span>");
+  const { tf, ti } = tfidf(S.cmd), mx = Math.max(1,...ti);
+  let h = "<tr><th>체크리스트 단어</th><th>횟수 (빈도)</th><th>단서의 가치 (IDF)</th><th>횟수 × 가치 (TF-IDF)</th></tr>";
+  VOC.forEach((w,i)=>{ h += `<tr><td>${w}</td><td>${tf[i]}</td><td>${IDF[i]}</td><td>${bar(ti[i],"blue",mx)}<b>${ti[i]}</b></td></tr>`; });
+  h += `<tr><td><b>벡터</b></td><td><b>${vec(tf)}</b></td><td></td><td><b>${vec(ti)}</b></td></tr>`;
+  $("t1").innerHTML = h;
+}
+function render2(full){
+  if(full){
+    $("hctl").innerHTML = [0,1].map(t=>[0,1].map(c=>
+      `<label>h${t+1}의 ${c===0?"첫":"둘째"} 성분</label><input type="range" min="0" max="4" step="1" value="${S.h[t][c]}" data-h="${t}${c}"><span class="val" style="min-width:24px">${S.h[t][c]}</span>`).join("")).join("") +
+      `<button class="btn small" id="ex2">교재 값 h1 = (2, 0), h2 = (0, 4)</button>`;
+  }
+  const C = classify(S.h);
+  $("steps2").innerHTML =
+    `<div><b>두 토큰의 보고</b> h1 = ${vec(S.h[0])}, h2 = ${vec(S.h[1])}</div>`+
+    `<div><b>상황판 z</b> = (h1 + h2) ÷ 2 = ${vec(C.z)}</div>`+
+    `<div><b>채점표</b> (이동, 정찰, 보고) = ${vec(C.sc)}</div>`;
+  let h = "<tr><th>유형</th><th>점수</th><th>확률 (softmax)</th></tr>";
+  ["이동","정찰","보고"].forEach((l,i)=>{ h += `<tr><td>${l}</td><td>${f3(C.sc[i])}</td><td>${bar(C.p[i], C.verdict===l?"":"gray")}<b>${f3(C.p[i])}</b></td></tr>`; });
+  $("t2").innerHTML = h;
+  $("verdict2").textContent = C.verdict;
+}
+function render3(){
+  const fb = $("fb3"), box = $("test3");
+  document.querySelectorAll("button[data-pick]").forEach(b=>b.classList.toggle("on", +b.dataset.pick===S.pick));
+  if(S.pick===null){ fb.textContent=""; box.innerHTML = `<div class="note">아직 실전평가 결과는 가려져 있습니다.</div>`; return; }
+  fb.className = "fb " + (S.pick===1?"ok":"no");
+  fb.textContent = S.pick===1 ? "모의평가 macro F1이 더 높은 모형을 골랐습니다." : "모의평가 점수가 더 낮은 모형입니다. 근거를 다시 보세요.";
+  box.innerHTML = `<div class="tablewrap"><table>
+    <tr><th>모형</th><th>실전평가 정확도</th><th>실전평가 macro F1</th><th></th></tr>
+    <tr class="${S.pick===0?"me":""}"><td>단어 체크리스트</td><td>0.7083</td><td>0.6214</td><td>${S.pick===0?"내가 고른 모형":""}</td></tr>
+    <tr class="${S.pick===1?"me":""}"><td>문자 체크리스트</td><td>0.8750 (24개 중 21개)</td><td>0.8704</td><td>${S.pick===1?"내가 고른 모형":""}</td></tr>
+  </table></div>
+  <div class="note">보고하는 점수는 모의평가로 미리 고른 모형의 실전평가 점수 하나입니다. 틀린 3개는 모두 “근처 의심 물체를 확인하라”라는 정찰 명령이었고, 드론은 이동이라고 답했습니다. 학습 문장의 “근처로 이동하라”에 끌렸다는 가설을 세울 수 있습니다.</div>`;
+}
+function render4(setInputs){
+  const ids = ["tp","fn","fp","tn"];
+  if(setInputs) ids.forEach((id,i)=>$(id).value = S.cm[i]);
+  const [tp,fn,fp,tn] = S.cm, m = metrics(S.cm);
+  const show = (name, a, b, v, mean) => `<div><b>${name}</b> = ${a} ÷ ${b} = ${v===null?"계산 불가 (분모 0)":v.toFixed(3)} <span class="note">${mean}</span></div>`;
+  $("steps4").innerHTML =
+    show("정확도", tp+tn, m.tot, m.acc, "전체 중 맞힌 비율") +
+    show("정밀도", tp, tp+fp, m.pr, "양성이라고 예측한 것 중 맞힌 비율") +
+    show("재현율", tp, tp+fn, m.rc, "실제 양성 중 찾아낸 비율") +
+    `<div><b>F1</b> = ${m.f1===null?"계산 불가":m.f1.toFixed(3)} <span class="note">정밀도와 재현율의 조화평균</span></div>`;
+}
+
+/* ---------- 응용 문제 ---------- */
+const PROBS = [
+  { t:"응용 1. 새 명령의 가장 큰 단서",
+    d:"명령이 “드론, 정찰, 정찰, 이동”입니다. TF-IDF 벡터에서 가장 큰 성분의 값은 얼마일까요?",
+    set:()=>{ S.cmd=[0,2,2,1]; }, go:"s1", kind:"num", tol:0.001,
+    ans:()=>Math.max(...tfidf([0,2,2,1]).ti),
+    ex:()=>`빈도는 (1, 1, 2), TF-IDF는 ${vec(tfidf([0,2,2,1]).ti)}입니다. “정찰”이 2 × 3 = 6으로 가장 큽니다.` },
+  { t:"응용 2. “드론”만 가득한 명령",
+    d:"명령이 “드론, 드론, 드론, 드론, 이동”입니다. TF-IDF에서 “드론”과 “이동” 중 어느 성분이 더 클까요?",
+    set:()=>{ S.cmd=[0,0,0,0,1]; }, go:"s1", kind:"choice", opts:["드론","이동","같다"],
+    ans:()=>{ const t=tfidf([0,0,0,0,1]).ti; return t[0]>t[1]?"드론":t[0]<t[1]?"이동":"같다"; },
+    ex:()=>`TF-IDF는 ${vec(tfidf([0,0,0,0,1]).ti)}입니다. 단서 가치가 낮아도 횟수가 많으면 값이 커집니다. TF-IDF는 횟수와 가치를 함께 봅니다.` },
+  { t:"응용 3. 이동 확률 구하기",
+    d:"두 토큰의 보고가 h1 = (3, 0), h2 = (1, 2)입니다. 드론이 “이동”을 고를 확률은 얼마일까요? (힌트: exp(2) = 7.389, exp(1) = 2.718, exp(0) = 1)",
+    set:()=>{ S.h=[[3,0],[1,2]]; }, go:"s2", kind:"num", tol:0.006,
+    ans:()=>classify([[3,0],[1,2]]).p[0],
+    ex:()=>{ const C=classify([[3,0],[1,2]]); return `z = ${vec(C.z)}, 점수 ${vec(C.sc)}입니다. 지수값 합계는 7.389 + 2.718 + 1 = 11.107이고, 7.389 ÷ 11.107 = ${f3(C.p[0])}입니다.`; } },
+  { t:"응용 4. 경보가 너무 잦은 드론",
+    d:"오인 기록표가 맞힘 9, 놓침 1, 잘못 표시 6, 맞게 넘김 4입니다. 정밀도는 얼마일까요?",
+    set:()=>{ S.cm=[9,1,6,4]; }, go:"s4", kind:"num", tol:0.006,
+    ans:()=>metrics([9,1,6,4]).pr,
+    ex:()=>`정찰이라고 예측한 15건 중 9건만 맞아 9 ÷ 15 = 0.600입니다. 재현율은 0.900으로 높지만 잘못된 경보가 많습니다.` },
+  { t:"응용 5. 전부 “정찰”이라고 답하면",
+    d:"드론이 20개 명령 전부를 “정찰”이라고 예측했습니다(실제 정찰 10개, 나머지 10개). 1.0이 되는 지표는 무엇일까요?",
+    set:()=>{ S.cm=[10,0,10,0]; }, go:"s4", kind:"choice", opts:["정확도","정밀도","재현율"],
+    ans:()=>{ const m=metrics([10,0,10,0]); return m.rc===1?"재현율":m.pr===1?"정밀도":"정확도"; },
+    ex:()=>`실제 정찰 10개를 모두 찾았으므로 재현율이 1.0입니다. 하지만 정밀도와 정확도는 0.5입니다. 지표 하나만 보면 속을 수 있습니다.` },
+  { t:"응용 6. 내가 만드는 오인 기록표",
+    d:"스테이션 4의 숫자를 직접 고쳐서, 전체 20건에서 정확도는 0.80 이상인데 재현율은 0.50 이하인 표를 만들어 보세요. 실제 양성은 1건 이상이어야 합니다.",
+    kind:"design",
+    check:()=>{ const m=metrics(S.cm); return m.tot===20 && m.rc!==null && m.acc>=0.8-1e-9 && m.rc<=0.5+1e-9; },
+    why:()=>{ const m=metrics(S.cm); if(m.tot!==20) return `지금은 전체가 ${m.tot}건입니다. 20건으로 맞춰 주세요.`; if(m.rc===null) return "실제 양성이 1건 이상 있어야 합니다."; return `지금은 정확도 ${m.acc.toFixed(2)}, 재현율 ${m.rc.toFixed(2)}입니다.`; },
+    ex:()=>"성공입니다. 예를 들어 맞힘 1, 놓침 3, 잘못 표시 0, 맞게 넘김 16이면 정확도 0.85, 재현율 0.25입니다. 양성이 드물면 대부분을 “나머지”라고만 해도 정확도가 높게 나옵니다. 그래서 유형별 재현율을 함께 봐야 합니다." }
+];
+function renderProbs(){
+  $("probs").innerHTML = PROBS.map((p,n)=>{
+    let input = "";
+    if(p.kind==="num") input = `<input class="ans" type="text" inputmode="decimal" id="a${n}" placeholder="숫자"> <button class="btn fill small" data-check="${n}">채점</button>`;
+    if(p.kind==="choice") input = `<span class="seg">${p.opts.map(o=>`<button data-choice="${n}" data-o="${o}">${o}</button>`).join("")}</span>`;
+    if(p.kind==="design") input = `<button class="btn fill small" data-check="${n}">지금 표로 채점</button>`;
+    const setbtn = p.set ? `<button class="btn small" data-set="${n}">이 설정으로 맞추기</button>` : `<a class="btn small" style="text-decoration:none;display:inline-block" href="#s4">오인 기록표로</a>`;
+    return `<div class="prob"><h4>${p.t}</h4><div>${p.d}</div><div class="row">${setbtn}${input}<span class="fb" id="fb${n}"></span></div><div class="note" id="ex${n}"></div></div>`;
+  }).join("");
+}
+function grade(n, given){
+  const p = PROBS[n], fb = $("fb"+n), ex = $("ex"+n);
+  let ok;
+  if(p.kind==="design"){ ok = p.check(); fb.className="fb "+(ok?"ok":"no"); fb.textContent = ok ? "조건을 만족합니다." : p.why(); ex.textContent = ok ? p.ex() : ""; return; }
+  const a = p.ans();
+  if(p.kind==="num"){
+    const g = parseFloat(String(given).replace(",", "."));
+    if(isNaN(g)){ fb.className="fb no"; fb.textContent="숫자를 적어 주세요."; return; }
+    ok = Math.abs(g-a) <= p.tol;
+  } else ok = (given===a);
+  fb.className = "fb " + (ok?"ok":"no");
+  fb.textContent = ok ? "정답입니다." : "다시 생각해 보세요. “이 설정으로 맞추기”를 눌러 직접 확인할 수 있습니다.";
+  ex.textContent = ok ? p.ex() : "";
+}
+
+/* ---------- 퀴즈 ---------- */
+const QUIZ = [
+  { q:"토큰 ID 2와 등장 횟수 2는 같은 뜻인가요?", o:["같다. 둘 다 숫자 2이므로","다르다. ID는 조회 번호, 횟수는 빈도이다","다르다. ID가 클수록 중요한 단어이다"], a:1, e:"숫자를 볼 때는 무엇을 나타내는지 이름을 함께 읽어야 합니다." },
+  { q:"모든 명령에 나오는 단어의 IDF가 낮은 이유는?", o:["글자 수가 짧아서","어느 유형에나 나와 유형을 구별하지 못해서","드론이 싫어하는 단어라서"], a:1, e:"구별에 도움이 되는 정도가 단서의 가치입니다." },
+  { q:"두 모형 중 어느 것을 쓸지는 무엇으로 정하나요?", o:["실전평가(시험) 결과","모의평가(검증) 결과","학습 자료에서의 점수"], a:1, e:"시험 자료는 선택을 마친 뒤 마지막에 한 번만 봅니다." },
+  { q:"정찰이라고 예측한 8건 중 6건이 실제 정찰입니다. 0.75는 어떤 지표인가요?", o:["정확도","정밀도","재현율"], a:1, e:"정밀도는 양성이라고 예측한 것 가운데 맞힌 비율입니다." },
+  { q:"정찰 명령을 놓치면 안 되는 임무에서 가장 먼저 볼 지표는?", o:["정확도","정밀도","재현율"], a:2, e:"재현율은 실제 정찰 명령 가운데 찾아낸 비율입니다." },
+  { q:"문자 체크리스트 드론이 시험에서 0.875를 받았습니다. 맞는 해석은?", o:["어떤 명령이든 87.5% 이해한다","작은 가상 자료 24문장 중 21개를 맞혔다는 뜻이다","명령의 의도를 이해했다는 증거이다"], a:1, e:"드론은 의도를 이해한 것이 아니라 학습 문장에 있던 표현을 맞춰 본 것입니다. 표현이 달라지면 틀릴 수 있습니다." }
+];
+let quizDone = {};
+function renderQuiz(){
+  $("quiz").innerHTML = QUIZ.map((x,n)=>`<div class="q"><p>${n+1}. ${x.q}</p>${x.o.map((o,i)=>`<button class="opt" data-q="${n}" data-i="${i}">${o}</button>`).join("")}<div class="exp" id="qe${n}">${x.e}</div></div>`).join("");
+}
+
+function renderAll(){ render1(); render2(true); render3(); render4(true); }
+
+document.addEventListener("click", ev=>{
+  const t = ev.target.closest("button"); if(!t) return;
+  const d = t.dataset;
+  if(d.add!==undefined){ if(S.cmd.length<8) S.cmd.push(+d.add); render1(); }
+  else if(d.cm!==undefined){ S.cm=d.cm.split(",").map(Number); render4(true); }
+  else if(d.pick!==undefined){ S.pick=+d.pick; render3(); }
+  else if(d.set!==undefined){ const p=PROBS[+d.set]; p.set(); renderAll(); document.getElementById(p.go).scrollIntoView(); }
+  else if(d.check!==undefined){ const n=+d.check; grade(n, PROBS[n].kind==="num" ? $("a"+n).value : null); }
+  else if(d.choice!==undefined){ grade(+d.choice, d.o); }
+  else if(d.q!==undefined){
+    const n=+d.q, i=+d.i, x=QUIZ[n];
+    document.querySelectorAll(`button.opt[data-q="${n}"]`).forEach(b=>b.classList.remove("right","wrong"));
+    t.classList.add(i===x.a?"right":"wrong");
+    if(quizDone[n]===undefined) quizDone[n] = (i===x.a);
+    if(i===x.a) $("qe"+n).style.display="block";
+    const n1=Object.keys(quizDone).length, ok=Object.values(quizDone).filter(Boolean).length;
+    $("quizScore").textContent = `첫 시도에 맞힌 문제: ${ok} / ${QUIZ.length}` + (n1<QUIZ.length?` (푼 문제 ${n1}개)`:"");
+  }
+  else if(t.id==="resetAll"){ S = BASE(); renderAll(); }
+  else if(t.id==="clr1"){ S.cmd=[]; render1(); }
+  else if(t.id==="ex1"){ S.cmd=[0,0,2]; render1(); }
+  else if(t.id==="ex2"){ S.h=[[2,0],[0,4]]; render2(true); }
+});
+document.addEventListener("input", ev=>{
+  const t = ev.target, d = t.dataset;
+  if(d.h){ S.h[+d.h[0]][+d.h[1]] = +t.value; t.nextElementSibling.textContent = t.value; render2(false); }
+  else if(["tp","fn","fp","tn"].includes(t.id)){ S.cm = ["tp","fn","fp","tn"].map(id=>Math.max(0, Math.floor(+$(id).value||0))); render4(false); }
+});
+
+renderProbs(); renderQuiz(); renderAll();
+</script>
+</body>
+</html>
